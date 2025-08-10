@@ -13,7 +13,7 @@ const cloudinary = require('cloudinary').v2;
 const fs = require('fs');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // Cloudinary config
 cloudinary.config({
@@ -239,5 +239,5 @@ app.get('/check-admin', async (req, res) => {
 
 // Start
 seedInitial().then(()=> {
-  app.listen(PORT, ()=> console.log(`KodxScrims running on port ${PORT}`));
+  app.listen(PORT, '0.0.0.0', ()=> console.log(`KodxScrims running on port ${PORT}`));
 });
