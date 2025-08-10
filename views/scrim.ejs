@@ -1,80 +1,264 @@
+
 <%- include('partials_header') %>
-<div class="scrim-detail">
-  <div class="left">
-    <img src="<%= scrim.bannerUrl %>" alt="banner" onerror="this.src='/images/default-banner.jpg'"/>
-    <h2><%= scrim.title %></h2>
-    <p><%= scrim.description %></p>
-    <div class="meta">
-      <div>Entry: ₹<%= scrim.fee %></div>
-      <div>Prize: ₹<%= scrim.prize %></div>
-      <div>Starts: <%= new Date(scrim.startAt).toLocaleString() %></div>
-      <div id="countdown"></div>
+<div class="scrim-detail-container">
+  <div class="scrim-detail">
+    <div class="left">
+      <div class="scrim-banner-container">
+        <img src="<%= scrim.bannerUrl %>" alt="<%= scrim.title %> Banner" class="scrim-banner" onerror="this.src='/images/default-banner.jpg'"/>
+        <div class="scrim-status-badge">
+          <span class="status-indicator live"></span>
+          LIVE TOURNAMENT
+        </div>
+      </div>
+      
+      <div class="scrim-header">
+        <h1 class="scrim-title"><%= scrim.title %></h1>
+        <div class="tournament-category">
+          <span class="category-badge">BATTLEGROUNDS MOBILE INDIA</span>
+          <span class="verified-badge">✓ VERIFIED TOURNAMENT</span>
+        </div>
+      </div>
+
+      <div class="scrim-description">
+        <p><%= scrim.description %></p>
+      </div>
+
+      <div class="tournament-meta">
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-icon">💰</div>
+            <div class="meta-content">
+              <span class="meta-label">Entry Fee</span>
+              <span class="meta-value fee">₹<%= scrim.fee %></span>
+            </div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-icon">🏆</div>
+            <div class="meta-content">
+              <span class="meta-label">Prize Pool</span>
+              <span class="meta-value prize">₹<%= scrim.prize %></span>
+            </div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-icon">⏰</div>
+            <div class="meta-content">
+              <span class="meta-label">Tournament Starts</span>
+              <span class="meta-value time"><%= new Date(scrim.startAt).toLocaleString() %></span>
+            </div>
+          </div>
+        </div>
+        <div class="countdown-section">
+          <div class="countdown-label">Time Remaining:</div>
+          <div id="countdown" class="countdown-display"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="payment-section">
+        <div class="payment-header">
+          <h3>🔐 Secure Payment Gateway</h3>
+          <div class="security-badges">
+            <span class="security-badge">SSL Secured</span>
+            <span class="security-badge">Instant Verification</span>
+          </div>
+        </div>
+
+        <div class="upi-payment">
+          <div class="qr-container">
+            <% if (qrUrl) { %>
+              <img src="<%= qrUrl %>" alt="UPI QR Code" class="qr-code" />
+            <% } else { %>
+              <img src="/images/qr.jpeg" alt="UPI QR Code" class="qr-code" />
+            <% } %>
+            <div class="qr-label">Scan QR Code to Pay</div>
+          </div>
+          
+          <div class="upi-details">
+            <div class="upi-id-container">
+              <span class="upi-label">UPI ID:</span>
+              <span class="upi-id"><%= upiId %></span>
+              <button class="copy-btn" onclick="copyUpiId()">📋 Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="registration-form">
+          <h4>Team Registration</h4>
+          
+          <div class="legal-warning">
+            <div class="warning-header">⚠️ IMPORTANT LEGAL NOTICE</div>
+            <div class="warning-text">
+              Team approval will be sent instantly to your email by <strong>kodxscrims@gmail.com</strong> after payment confirmation. 
+              Submitting fake, edited, or fraudulent payment proofs is strictly prohibited and will result in 
+              <strong>immediate legal action</strong>. Only submit genuine, unedited payment screenshots. 
+              We verify all transactions thoroughly.
+            </div>
+          </div>
+
+          <form action="/scrim/<%= scrim._id %>/join" method="post" enctype="multipart/form-data" class="team-form">
+            <div class="form-group">
+              <label for="teamName">
+                <span class="required">*</span> Team Name
+              </label>
+              <input type="text" id="teamName" name="teamName" required maxlength="50" 
+                     placeholder="Enter your team name" />
+            </div>
+
+            <div class="form-group">
+              <label for="bgmiId">
+                <span class="required">*</span> BGMI ID (In-Game Leader)
+              </label>
+              <input type="text" id="bgmiId" name="bgmiId" required maxlength="20" 
+                     placeholder="IGL's BGMI ID (required)" />
+              <div class="field-note">Only the In-Game Leader's BGMI ID is required for registration</div>
+            </div>
+
+            <div class="form-group">
+              <label for="upiTxn">
+                UPI Transaction ID
+              </label>
+              <input type="text" id="upiTxn" name="upiTxn" maxlength="50" 
+                     placeholder="Enter UPI transaction ID (optional)" />
+            </div>
+
+            <div class="form-group">
+              <label for="proofFile">
+                <span class="required">*</span> Payment Proof Screenshot
+              </label>
+              <div class="file-upload-container">
+                <input type="file" id="proofFile" name="proof" accept="image/*" required />
+                <div class="file-requirements">
+                  <div class="req-title">Requirements:</div>
+                  <ul>
+                    <li>✓ Maximum file size: 5MB</li>
+                    <li>✓ Supported formats: JPG, PNG, WEBP</li>
+                    <li>✓ Must be original, unedited screenshot</li>
+                    <li>✓ Transaction details must be clearly visible</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="authenticity-notice">
+              <div class="notice-icon">🛡️</div>
+              <div class="notice-text">
+                By submitting this form, you confirm that all information provided is accurate and 
+                the payment proof is genuine. KodxScrims reserves the right to verify all submissions 
+                and take appropriate action against fraudulent entries.
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+              <span class="btn-icon">🔒</span>
+              Submit Secure Registration
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="right">
-    <h3>Pay via UPI</h3>
-    <% if (qrUrl) { %>
-      <img src="<%= qrUrl %>" alt="UPI QR" class="qr" />
-    <% } else { %>
-      <img src="/images/qr.jpeg" alt="UPI QR" class="qr" />
-    <% } %>
-    <p>UPI ID: <strong><%= upiId %></strong></p>
-    <form action="/scrim/<%= scrim._id %>/join" method="post" enctype="multipart/form-data">
-      <label>Team Name</label>
-      <input name="teamName" required />
-      <label>BGMI ID</label>
-      <input name="bgmiId" required />
-      <label>UPI Transaction ID (optional)</label>
-      <input name="upiTxn" />
-      <label>Upload Payment Screenshot</label>
-      <input type="file" name="proof" accept="image/*" id="proofFile" />
-      <div class="file-hint">Max size: 5MB. Supported: JPG, PNG, WEBP</div>
-      <button type="submit" class="btn" id="submitBtn">Submit Payment Proof</button>
-    </form>
-  </div>
 </div>
+
 <script>
-  // File validation
+  // UPI ID copy functionality
+  function copyUpiId() {
+    const upiId = '<%= upiId %>';
+    navigator.clipboard.writeText(upiId).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      const originalText = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      btn.style.background = '#27ae60';
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.style.background = '';
+      }, 2000);
+    });
+  }
+
+  // Enhanced file validation
   document.getElementById('proofFile').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) { // 5MB limit
-        alert('File size must be less than 5MB');
+      if (file.size > 5 * 1024 * 1024) {
+        alert('❌ File size must be less than 5MB. Please compress your image.');
         e.target.value = '';
         return;
       }
       if (!file.type.startsWith('image/')) {
-        alert('Please select a valid image file');
+        alert('❌ Please select a valid image file (JPG, PNG, WEBP).');
         e.target.value = '';
         return;
       }
+      
+      // Show file preview
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        // You can add preview functionality here if needed
+      };
+      reader.readAsDataURL(file);
     }
   });
 
-  // Show loading state when form is submitted
-  document.querySelector('form').addEventListener('submit', function(e) {
+  // Enhanced form submission with loading state
+  document.querySelector('.team-form').addEventListener('submit', function(e) {
     const submitBtn = document.getElementById('submitBtn');
     const fileInput = document.querySelector('input[type="file"]');
     
-    if (fileInput.files.length > 0) {
-      submitBtn.textContent = 'Uploading image... Please wait';
-      submitBtn.disabled = true;
-      submitBtn.style.opacity = '0.7';
+    if (!fileInput.files.length) {
+      e.preventDefault();
+      alert('❌ Please upload a payment proof screenshot.');
+      return;
     }
+    
+    submitBtn.innerHTML = '<span class="btn-icon">⏳</span> Processing Registration...';
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = '0.7';
+    
+    // Disable form inputs
+    const inputs = this.querySelectorAll('input');
+    inputs.forEach(input => input.disabled = true);
   });
 
-  // Countdown
+  // Enhanced countdown with better formatting
   const target = new Date('<%= scrim.startAt.toISOString() %>');
-  function tick() {
+  function updateCountdown() {
     const now = new Date();
     const diff = target - now;
-    if (diff <= 0) { document.getElementById('countdown').innerText = 'Started'; return; }
-    const d = Math.floor(diff / (1000*60*60*24));
-    const h = Math.floor(diff/(1000*60*60))%24;
-    const m = Math.floor(diff/(1000*60))%60;
-    const s = Math.floor(diff/1000)%60;
-    document.getElementById('countdown').innerText = `${d}d ${h}h ${m}m ${s}s`;
+    
+    if (diff <= 0) {
+      document.getElementById('countdown').innerHTML = '<span class="started">🔴 TOURNAMENT STARTED</span>';
+      return;
+    }
+    
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor(diff/(1000*60*60))%24;
+    const minutes = Math.floor(diff/(1000*60))%60;
+    const seconds = Math.floor(diff/1000)%60;
+    
+    document.getElementById('countdown').innerHTML = `
+      <div class="countdown-grid">
+        <div class="countdown-item">
+          <div class="countdown-number">${days.toString().padStart(2, '0')}</div>
+          <div class="countdown-unit">Days</div>
+        </div>
+        <div class="countdown-item">
+          <div class="countdown-number">${hours.toString().padStart(2, '0')}</div>
+          <div class="countdown-unit">Hours</div>
+        </div>
+        <div class="countdown-item">
+          <div class="countdown-number">${minutes.toString().padStart(2, '0')}</div>
+          <div class="countdown-unit">Minutes</div>
+        </div>
+        <div class="countdown-item">
+          <div class="countdown-number">${seconds.toString().padStart(2, '0')}</div>
+          <div class="countdown-unit">Seconds</div>
+        </div>
+      </div>
+    `;
   }
-  setInterval(tick, 1000); tick();
+  
+  setInterval(updateCountdown, 1000);
+  updateCountdown();
 </script>
 <%- include('partials_footer') %>
