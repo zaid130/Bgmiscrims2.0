@@ -1,5 +1,39 @@
 <%- include('partials_header') %>
 <h2>Admin Dashboard</h2>
+
+<!-- Participant Statistics Chart -->
+<section style="margin-bottom: 30px;">
+  <h3>Participant Statistics</h3>
+  <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap;">
+      <div style="text-align: center; margin: 10px;">
+        <div style="width: 80px; height: 80px; background: #27ae60; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+          <span style="color: white; font-weight: bold; font-size: 18px;"><%= stats.approved %></span>
+        </div>
+        <div style="color: #27ae60; font-weight: bold;">Approved</div>
+      </div>
+      <div style="text-align: center; margin: 10px;">
+        <div style="width: 80px; height: 80px; background: #e74c3c; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+          <span style="color: white; font-weight: bold; font-size: 18px;"><%= stats.rejected %></span>
+        </div>
+        <div style="color: #e74c3c; font-weight: bold;">Rejected</div>
+      </div>
+      <div style="text-align: center; margin: 10px;">
+        <div style="width: 80px; height: 80px; background: #f39c12; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+          <span style="color: white; font-weight: bold; font-size: 18px;"><%= stats.pending %></span>
+        </div>
+        <div style="color: #f39c12; font-weight: bold;">Pending</div>
+      </div>
+      <div style="text-align: center; margin: 10px;">
+        <div style="width: 80px; height: 80px; background: #3498db; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+          <span style="color: white; font-weight: bold; font-size: 18px;"><%= stats.approved + stats.rejected + stats.pending %></span>
+        </div>
+        <div style="color: #3498db; font-weight: bold;">Total</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="admin-grid">
   <div class="admin-section">
     <h3>Scrims</h3>
@@ -40,8 +74,9 @@
           </div>
         <% } %>
         <div class="participant-actions">
-          <button onclick="action('<%= p._id %>', 'approve')" class="btn-approve">✓ Approve</button>
-          <button onclick="action('<%= p._id %>', 'reject')" class="btn-reject">✗ Reject</button>
+          <button onclick="confirmAction('<%= p._id %>', 'approve')" class="btn-approve">✓ Approve</button>
+          <button onclick="confirmAction('<%= p._id %>', 'reject')" class="btn-reject">✗ Reject</button>
+          <button onclick="confirmRemove('<%= p._id %>')" class="btn-remove">🗑️ Remove</button>
         </div>
       </div>
     <% }) %>
@@ -57,11 +92,23 @@
   </div>
 </section>
 <script>
-async function action(id, act) {
-  const url = '<%= (process.env.ADMIN_PATH || "/admin-9f7c2") %>/participant/' + id + '/' + (act==='approve'?'approve':'reject');
-  const res = await fetch(url, { method: 'POST' });
-  if (res.ok) location.reload();
-  else alert('Failed');
+async function confirmAction(id, act) {
+  const actionText = act === 'approve' ? 'approve' : 'reject';
+  if (confirm(`Are you sure you want to ${actionText} this participant?`)) {
+    const url = '<%= (process.env.ADMIN_PATH || "/admin-9f7c2") %>/participant/' + id + '/' + actionText;
+    const res = await fetch(url, { method: 'POST' });
+    if (res.ok) location.reload();
+    else alert('Failed to ' + actionText + ' participant');
+  }
+}
+
+async function confirmRemove(id) {
+  if (confirm('Are you sure you want to remove this participant? This action cannot be undone.')) {
+    const url = '<%= (process.env.ADMIN_PATH || "/admin-9f7c2") %>/participant/' + id + '/remove';
+    const res = await fetch(url, { method: 'POST' });
+    if (res.ok) location.reload();
+    else alert('Failed to remove participant');
+  }
 }
 
 async function deleteScrim(id) {

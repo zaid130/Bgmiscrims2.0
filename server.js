@@ -159,14 +159,36 @@ app.get(process.env.ADMIN_PATH || '/admin-9f7c2', async (req, res) => {
   const scrims = await Scrim.find().lean();
   const participants = await Participant.find().sort({ createdAt: -1 }).limit(50).lean();
   const contacts = await Contact.find().sort({ createdAt: -1 }).limit(50).lean();
-  res.render('admin_dashboard', { scrims, participants, contacts });
+  
+  // Get participant stats for charts
+  const approvedCount = await Participant.countDocuments({ status: 'approved' });
+  const rejectedCount = await Participant.countDocuments({ status: 'rejected' });
+  const pendingCount = await Participant.countDocuments({ status: 'pending' });
+  
+  res.render('admin_dashboard', { 
+    scrims, 
+    participants, 
+    contacts, 
+    stats: { approved: approvedCount, rejected: rejectedCount, pending: pendingCount }
+  });
 });
 
 app.get((process.env.ADMIN_PATH || '/admin-9f7c2') + '/dashboard', async (req, res) => {
   const scrims = await Scrim.find().lean();
   const participants = await Participant.find().sort({ createdAt: -1 }).limit(50).lean();
   const contacts = await Contact.find().sort({ createdAt: -1 }).limit(50).lean();
-  res.render('admin_dashboard', { scrims, participants, contacts });
+  
+  // Get participant stats for charts
+  const approvedCount = await Participant.countDocuments({ status: 'approved' });
+  const rejectedCount = await Participant.countDocuments({ status: 'rejected' });
+  const pendingCount = await Participant.countDocuments({ status: 'pending' });
+  
+  res.render('admin_dashboard', { 
+    scrims, 
+    participants, 
+    contacts, 
+    stats: { approved: approvedCount, rejected: rejectedCount, pending: pendingCount }
+  });
 });
 
 app.post((process.env.ADMIN_PATH || '/admin-9f7c2') + '/scrim', upload.single('banner'), async (req, res) => {
@@ -188,6 +210,14 @@ app.post((process.env.ADMIN_PATH || '/admin-9f7c2') + '/participant/:id/approve'
 app.post((process.env.ADMIN_PATH || '/admin-9f7c2') + '/participant/:id/reject', async (req, res) => {
   await Participant.findByIdAndUpdate(req.params.id, { status: 'rejected' });
   res.json({ ok: true });
+});
+app.post((process.env.ADMIN_PATH || '/admin-9f7c2') + '/participant/:id/remove', async (req, res) => {
+  try {
+    await Participant.findByIdAndDelete(req.params.id);
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to remove participant' });
+  }
 });
 app.post((process.env.ADMIN_PATH || '/admin-9f7c2') + '/scrim/:id/delete', async (req, res) => {
   try {
