@@ -1,50 +1,76 @@
 <%- include('partials_header') %>
-<h2>Admin Dashboard</h2>
+
+<div class="admin-header">
+  <h1>🎮 KodxScrims Admin Dashboard</h1>
+  <p>Manage tournaments, participants, and track statistics</p>
+</div>
+
+<!-- Quick Actions -->
+<section class="quick-actions">
+  <h3>⚡ Quick Actions</h3>
+  <div class="action-buttons">
+    <button onclick="scrollToSection('add-scrim')" class="action-btn">+ Add Tournament</button>
+    <button onclick="scrollToSection('participants')" class="action-btn">👥 Manage Participants</button>
+    <button onclick="scrollToSection('contacts')" class="action-btn">📧 View Messages</button>
+  </div>
+</section>
 
 <!-- Participant Statistics Chart -->
-<section style="margin-bottom: 30px;">
-  <h3>Participant Statistics</h3>
-  <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px; margin-bottom: 20px;">
-    <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap;">
-      <div style="text-align: center; margin: 10px;">
-        <div style="width: 80px; height: 80px; background: #27ae60; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
-          <span style="color: white; font-weight: bold; font-size: 18px;"><%= stats.approved %></span>
-        </div>
-        <div style="color: #27ae60; font-weight: bold;">Approved</div>
-      </div>
-      <div style="text-align: center; margin: 10px;">
-        <div style="width: 80px; height: 80px; background: #e74c3c; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
-          <span style="color: white; font-weight: bold; font-size: 18px;"><%= stats.rejected %></span>
-        </div>
-        <div style="color: #e74c3c; font-weight: bold;">Rejected</div>
-      </div>
-      <div style="text-align: center; margin: 10px;">
-        <div style="width: 80px; height: 80px; background: #f39c12; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
-          <span style="color: white; font-weight: bold; font-size: 18px;"><%= stats.pending %></span>
-        </div>
-        <div style="color: #f39c12; font-weight: bold;">Pending</div>
-      </div>
-      <div style="text-align: center; margin: 10px;">
-        <div style="width: 80px; height: 80px; background: #3498db; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
-          <span style="color: white; font-weight: bold; font-size: 18px;"><%= stats.approved + stats.rejected + stats.pending %></span>
-        </div>
-        <div style="color: #3498db; font-weight: bold;">Total</div>
-      </div>
+<section class="stats-section">
+  <h3>📊 Participant Statistics</h3>
+  <div class="stats-chart">
+    <div class="stat-circle approved">
+      <div class="stat-number"><%= stats.approved %></div>
+      <div class="stat-label">Approved</div>
+    </div>
+    <div class="stat-circle rejected">
+      <div class="stat-number"><%= stats.rejected %></div>
+      <div class="stat-label">Rejected</div>
+    </div>
+    <div class="stat-circle pending">
+      <div class="stat-number"><%= stats.pending %></div>
+      <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-circle total">
+      <div class="stat-number"><%= stats.approved + stats.rejected + stats.pending %></div>
+      <div class="stat-label">Total</div>
     </div>
   </div>
 </section>
 
 <section class="admin-grid">
-  <div class="admin-section">
-    <h3>Scrims</h3>
-    <form method="post" action="<%= (process.env.ADMIN_PATH || '/admin-9f7c2') + '/scrim' %>" enctype="multipart/form-data">
-      <input name="title" placeholder="Title" required />
-      <input name="fee" placeholder="Entry Fee" required />
-      <input name="prize" placeholder="Prize" required />
-      <input name="startAt" placeholder="Start (YYYY-MM-DD HH:MM)" required />
-      <textarea name="description" placeholder="Description"></textarea>
-      <input type="file" name="banner" accept="image/*" />
-      <button class="btn">Add Scrim</button>
+  <div class="admin-section" id="add-scrim">
+    <h3>🏆 Add New Tournament</h3>
+    <form method="post" action="<%= (process.env.ADMIN_PATH || '/admin-9f7c2') + '/scrim' %>" enctype="multipart/form-data" class="scrim-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tournament Title</label>
+          <input name="title" placeholder="e.g., BGMI Elite Championship" required />
+        </div>
+        <div class="form-group">
+          <label>Entry Fee (₹)</label>
+          <input name="fee" type="number" placeholder="50" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prize Pool (₹)</label>
+          <input name="prize" type="number" placeholder="500" required />
+        </div>
+        <div class="form-group">
+          <label>Start Date & Time</label>
+          <input name="startAt" type="datetime-local" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" placeholder="Tournament description and rules..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Tournament Banner</label>
+        <input type="file" name="banner" accept="image/*" class="file-input" />
+      </div>
+      <button class="btn btn-add">🚀 Create Tournament</button>
     </form>
     <div style="margin-top: 20px;">
       <% scrims.forEach(function(s){ %>
@@ -58,47 +84,103 @@
       <% }) %>
     </div>
   </div>
-  <div class="admin-section">
-    <h3>Participants (recent)</h3>
+  <div class="admin-section" id="participants">
+    <h3>👥 Recent Participants</h3>
+    <div class="participants-header">
+      <span>Total: <%= participants.length %></span>
+      <div class="filter-tabs">
+        <button onclick="filterParticipants('all')" class="filter-tab active">All</button>
+        <button onclick="filterParticipants('pending')" class="filter-tab">Pending</button>
+        <button onclick="filterParticipants('approved')" class="filter-tab">Approved</button>
+        <button onclick="filterParticipants('rejected')" class="filter-tab">Rejected</button>
+      </div>
+    </div>
     <% participants.forEach(function(p){ %>
-      <div class="participant-item">
-        <div>
-          <strong><%= p.teamName %></strong> (<%= p.bgmiId %>)
-          <span style="background: <%= p.status === 'approved' ? '#27ae60' : p.status === 'rejected' ? '#e74c3c' : '#f39c12' %>; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; margin-left: 10px;"><%= p.status.toUpperCase() %></span>
+      <div class="participant-item" data-status="<%= p.status %>">
+        <div class="participant-header">
+          <div class="participant-info">
+            <strong><%= p.teamName %></strong>
+            <span class="bgmi-id">ID: <%= p.bgmiId %></span>
+          </div>
+          <span class="status-badge status-<%= p.status %>"><%= p.status.toUpperCase() %></span>
         </div>
+        <% if (p.upiTxn) { %>
+          <div class="transaction-info">
+            <small>UPI Transaction: <%= p.upiTxn %></small>
+          </div>
+        <% } %>
         <% if (p.proofUrl) { %>
-          <div style="margin: 10px 0;">
+          <div class="proof-image">
             <a href="<%= p.proofUrl %>" target="_blank">
-              <img src="<%= p.proofUrl %>" alt="Payment Proof" style="max-width:120px;max-height:120px;border-radius:6px;border:2px solid rgba(255,184,77,0.3);">
+              <img src="<%= p.proofUrl %>" alt="Payment Proof" />
             </a>
           </div>
         <% } %>
         <div class="participant-actions">
-          <button onclick="confirmAction('<%= p._id %>', 'approve')" class="btn-approve">✓ Approve</button>
-          <button onclick="confirmAction('<%= p._id %>', 'reject')" class="btn-reject">✗ Reject</button>
+          <button onclick="confirmAction('<%= p._id %>', 'approve')" class="btn-approve">✅ Approve</button>
+          <button onclick="confirmAction('<%= p._id %>', 'reject')" class="btn-reject">❌ Reject</button>
           <button onclick="confirmRemove('<%= p._id %>')" class="btn-remove">🗑️ Remove</button>
         </div>
       </div>
     <% }) %>
   </div>
-  <div class="admin-section">
-    <h3>Contact Messages</h3>
+  <div class="admin-section" id="contacts">
+    <h3>📧 Contact Messages</h3>
     <% contacts.forEach(function(c){ %>
-      <div style="background: rgba(0,0,0,0.3); padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 3px solid #3498db;">
-        <div><strong><%= c.name %></strong> (<%= c.email %>)</div>
-        <div style="margin-top: 8px; color: #ddd;"><%= c.message %></div>
+      <div class="contact-item">
+        <div class="contact-header">
+          <strong><%= c.name %></strong>
+          <span class="contact-email"><%= c.email %></span>
+          <span class="contact-date"><%= new Date(c.createdAt).toLocaleDateString() %></span>
+        </div>
+        <div class="contact-message"><%= c.message %></div>
       </div>
     <% }) %>
   </div>
 </section>
 <script>
+// Set default datetime to 1 hour from now
+document.addEventListener('DOMContentLoaded', function() {
+  const datetimeInput = document.querySelector('input[name="startAt"]');
+  if (datetimeInput) {
+    const now = new Date();
+    now.setHours(now.getHours() + 1);
+    const isoString = now.toISOString();
+    const localDateTime = isoString.slice(0, 16);
+    datetimeInput.value = localDateTime;
+  }
+});
+
+function scrollToSection(sectionId) {
+  document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+}
+
+function filterParticipants(status) {
+  const participants = document.querySelectorAll('.participant-item');
+  const tabs = document.querySelectorAll('.filter-tab');
+  
+  tabs.forEach(tab => tab.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  participants.forEach(participant => {
+    if (status === 'all' || participant.dataset.status === status) {
+      participant.style.display = 'block';
+    } else {
+      participant.style.display = 'none';
+    }
+  });
+}
+
 async function confirmAction(id, act) {
   const actionText = act === 'approve' ? 'approve' : 'reject';
   if (confirm(`Are you sure you want to ${actionText} this participant?`)) {
     const url = '<%= (process.env.ADMIN_PATH || "/admin-9f7c2") %>/participant/' + id + '/' + actionText;
     const res = await fetch(url, { method: 'POST' });
-    if (res.ok) location.reload();
-    else alert('Failed to ' + actionText + ' participant');
+    if (res.ok) {
+      location.reload();
+    } else {
+      alert('Failed to ' + actionText + ' participant');
+    }
   }
 }
 
@@ -106,8 +188,11 @@ async function confirmRemove(id) {
   if (confirm('Are you sure you want to remove this participant? This action cannot be undone.')) {
     const url = '<%= (process.env.ADMIN_PATH || "/admin-9f7c2") %>/participant/' + id + '/remove';
     const res = await fetch(url, { method: 'POST' });
-    if (res.ok) location.reload();
-    else alert('Failed to remove participant');
+    if (res.ok) {
+      location.reload();
+    } else {
+      alert('Failed to remove participant');
+    }
   }
 }
 
@@ -115,8 +200,11 @@ async function deleteScrim(id) {
   if (confirm('Are you sure you want to delete this scrim? This action cannot be undone.')) {
     const url = '<%= (process.env.ADMIN_PATH || "/admin-9f7c2") %>/scrim/' + id + '/delete';
     const res = await fetch(url, { method: 'POST' });
-    if (res.ok) location.reload();
-    else alert('Failed to delete scrim');
+    if (res.ok) {
+      location.reload();
+    } else {
+      alert('Failed to delete scrim');
+    }
   }
 }
 </script>
