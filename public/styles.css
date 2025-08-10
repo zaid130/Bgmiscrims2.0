@@ -41,6 +41,15 @@ body {
   font-weight:700;
   color:#ffb84d;
   font-size:20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
 }
 
 .navlinks {
@@ -1517,6 +1526,53 @@ body {
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-top: 5px;
+}
+
+.social-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 20px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  color: #ddd;
+  border: 2px solid transparent;
+  min-width: 100px;
+}
+
+.social-link:hover {
+  transform: translateY(-3px);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+.social-link.youtube {
+  border-color: rgba(255, 0, 0, 0.3);
+}
+
+.social-link.youtube:hover {
+  border-color: #ff0000;
+  color: #ff0000;
+  box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+}
+
+.social-link.instagram {
+  border-color: rgba(225, 48, 108, 0.3);
+}
+
+.social-link.instagram:hover {
+  border-color: #e1306c;
+  color: #e1306c;
+  box-shadow: 0 5px 15px rgba(225, 48, 108, 0.3);
+}
+
+.social-link span {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 .footer {
