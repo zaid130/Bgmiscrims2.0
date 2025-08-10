@@ -32,57 +32,33 @@ body {
   justify-content:space-between;
   align-items:center;
   padding:12px 20px;
-  background:rgba(0,0,0,0.9);
-  border-bottom:1px solid rgba(255,255,255,0.05);
+  background:rgba(0,0,0,0.3);
+  border-bottom:1px solid rgba(255,255,255,0.03);
+  flex-wrap: wrap;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   font-weight:700;
   color:#ffb84d;
   font-size:20px;
 }
 
-.logo {
-  height: 40px;
-  width: auto;
-  border-radius: 8px;
-}
-
 .navlinks {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .navlinks a {
-  color:#fff;
+  color:#ddd;
   text-decoration:none;
-  margin:0 8px;
-  font-size:14px;
-  transition: all 0.3s ease;
+  padding: 5px 10px;
+  border-radius: 4px;
+  transition: background 0.2s;
 }
 
 .navlinks a:hover {
-  color: #ffb84d;
-  transform: translateY(-1px);
-}
-
-.social-link {
-  font-size: 18px !important;
-  padding: 8px;
-  border-radius: 50%;
   background: rgba(255,184,77,0.1);
-  border: 1px solid rgba(255,184,77,0.3);
-  transition: all 0.3s ease;
-}
-
-.social-link:hover {
-  background: rgba(255,184,77,0.2);
-  border-color: rgba(255,184,77,0.5);
-  transform: translateY(-2px);
 }
 
 .hero {
